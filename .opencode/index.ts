@@ -28,8 +28,15 @@
  * ```bash
  * git clone https://github.com/affaan-m/ECC
  * cd ECC
+ * npm install          # root dev dependencies (provides TypeScript)
+ * npm run build:opencode
  * opencode
  * ```
+ *
+ * The build step is mandatory for direct-clone use: `package.json`'s
+ * entry point is the compiled `.opencode/dist/index.js`, which is not
+ * committed. (`prepack` runs the same build automatically, but only
+ * when publishing/packing via npm — it does not help a plain clone.)
  *
  * @packageDocumentation
  */

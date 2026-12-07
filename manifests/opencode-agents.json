@@ -1,0 +1,24 @@
+{
+  "description": "Canonical agents generated into .opencode/agents/ by scripts/build-opencode-agents.js. These are the agents required by installed OpenCode commands that are NOT prompt-backed in .opencode/opencode.json (the 26 prompt agents there are a separate, curated surface). Add an entry here whenever a command gains a required agent that opencode.json does not define.",
+  "agents": [
+    { "name": "code-simplifier", "requiredBy": ["/review-pr"] },
+    { "name": "comment-analyzer", "requiredBy": ["/review-pr"] },
+    { "name": "pr-test-analyzer", "requiredBy": ["/review-pr"] },
+    { "name": "silent-failure-hunter", "requiredBy": ["/review-pr"] },
+    { "name": "type-design-analyzer", "requiredBy": ["/review-pr"] },
+    { "name": "react-reviewer", "requiredBy": ["/react-review", "/react-test"] },
+    { "name": "typescript-reviewer", "requiredBy": ["/react-review", "/vue-review"] },
+    { "name": "react-build-resolver", "requiredBy": ["/react-build"] },
+    { "name": "vue-reviewer", "requiredBy": ["/vue-review"] },
+    { "name": "code-architect", "requiredBy": ["/feature-dev"] },
+    { "name": "code-explorer", "requiredBy": ["/feature-dev", "/orch-fix-defect"] },
+    { "name": "fastapi-reviewer", "requiredBy": ["/fastapi-review"] },
+    { "name": "flutter-reviewer", "requiredBy": ["/flutter-review", "/flutter-test"] },
+    { "name": "dart-build-resolver", "requiredBy": ["/flutter-build", "/flutter-test"] },
+    { "name": "gan-planner", "requiredBy": ["/gan-build"] },
+    { "name": "gan-generator", "requiredBy": ["/gan-build"] },
+    { "name": "gan-evaluator", "requiredBy": ["/gan-build"] },
+    { "name": "conversation-analyzer", "requiredBy": ["/hookify"] },
+    { "name": "marketing-agent", "requiredBy": ["/marketing-campaign"] }
+  ]
+}

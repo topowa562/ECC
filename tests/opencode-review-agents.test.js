@@ -74,6 +74,31 @@ test('a full OpenCode install includes agents required by affected commands', ()
     });
 
     assert.deepEqual(missing, [], `Missing OpenCode agents: ${missing.join(', ')}`);
+
+    // Every generated agent (manifests/opencode-agents.json) must land in the
+    // installed config root, and every agent required above must be covered
+    // by either opencode.json config or that generated set.
+    const generatedManifest = JSON.parse(
+      fs.readFileSync(path.join(repoRoot, 'manifests', 'opencode-agents.json'), 'utf8')
+    );
+    const generatedNames = generatedManifest.agents.map(entry => entry.name);
+    assert.equal(new Set(generatedNames).size, generatedNames.length, 'generated agent names must be unique');
+    for (const name of generatedNames) {
+      const hasAgentFile = ['agents', 'agent'].some(folder =>
+        fs.existsSync(path.join(installRoot, folder, `${name}.md`))
+      );
+      assert.ok(
+        Object.hasOwn(config.agent ?? {}, name) || hasAgentFile,
+        `Generated agent must be installed: ${name}`
+      );
+    }
+    const requiredUnion = new Set(Object.values(agentsByCommand).flat());
+    for (const name of requiredUnion) {
+      assert.ok(
+        Object.hasOwn(config.agent ?? {}, name) || generatedNames.includes(name),
+        `Required agent must be prompt-backed or generated: ${name}`
+      );
+    }
   } finally {
     fs.rmSync(home, { recursive: true, force: true });
   }

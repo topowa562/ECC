@@ -4,62 +4,141 @@ agent: rust-reviewer
 subtask: true
 ---
 
-# Rust Review Command
+# Rust Code Review
 
-Review Rust code for idiomatic patterns and best practices: $ARGUMENTS
+This command invokes the **rust-reviewer** agent for comprehensive Rust-specific code review.
 
-## Your Task
+## What This Command Does
 
-1. **Analyze Rust code** for idioms and patterns
-2. **Check ownership** - borrowing, lifetimes, unnecessary clones
-3. **Review error handling** - proper `?` propagation, no unwrap in production
-4. **Verify safety** - unsafe usage, injection, secrets
+1. **Verify Automated Checks**: Run `cargo check`, `cargo clippy -- -D warnings`, `cargo fmt --check`, and `cargo test` — stop if any fail
+2. **Identify Rust Changes**: Find modified `.rs` files via `git diff HEAD~1` (or `git diff main...HEAD` for PRs)
+3. **Run Security Audit**: Execute `cargo audit` if available
+4. **Security Scan**: Check for unsafe usage, command injection, hardcoded secrets
+5. **Ownership Review**: Analyze unnecessary clones, lifetime issues, borrowing patterns
+6. **Generate Report**: Categorize issues by severity
 
-## Review Checklist
+## When to Use
 
-### Safety (CRITICAL)
-- [ ] No unchecked `unwrap()`/`expect()` in production paths
-- [ ] `unsafe` blocks have `// SAFETY:` comments
-- [ ] No SQL/command injection
-- [ ] No hardcoded secrets
+Use `/rust-review` when:
+- After writing or modifying Rust code
+- Before committing Rust changes
+- Reviewing pull requests with Rust code
+- Onboarding to a new Rust codebase
+- Learning idiomatic Rust patterns
 
-### Ownership (HIGH)
-- [ ] No unnecessary `.clone()` to satisfy borrow checker
-- [ ] `&str` preferred over `String` in function parameters
-- [ ] `&[T]` preferred over `Vec<T>` in function parameters
-- [ ] No excessive lifetime annotations where elision works
+## Review Categories
 
-### Error Handling (HIGH)
-- [ ] Errors propagated with `?`; use `.context()` in `anyhow`/`eyre` application code
-- [ ] No silenced errors (`let _ = result;`)
-- [ ] `thiserror` for library errors, `anyhow` for applications
+### CRITICAL (Must Fix)
+- Unchecked `unwrap()`/`expect()` in production code paths
+- `unsafe` without `// SAFETY:` comment documenting invariants
+- SQL injection via string interpolation in queries
+- Command injection via unvalidated input in `std::process::Command`
+- Hardcoded credentials
+- Use-after-free via raw pointers
 
-### Concurrency (HIGH)
-- [ ] No blocking in async context
-- [ ] Bounded channels preferred
-- [ ] `Mutex` poisoning handled
-- [ ] `Send`/`Sync` bounds correct
+### HIGH (Should Fix)
+- Unnecessary `.clone()` to satisfy borrow checker
+- `String` parameter where `&str` or `impl AsRef<str>` suffices
+- Blocking in async context (`std::thread::sleep`, `std::fs`)
+- Missing `Send`/`Sync` bounds on shared types
+- Wildcard `_ =>` match on business-critical enums
+- Large functions (>50 lines)
 
-### Code Quality (MEDIUM)
-- [ ] Functions under 50 lines
-- [ ] No deep nesting (>4 levels)
-- [ ] Exhaustive matching on business enums
-- [ ] Clippy warnings addressed
+### MEDIUM (Consider)
+- Unnecessary allocation in hot paths
+- Missing `with_capacity` when size is known
+- Suppressed clippy warnings without justification
+- Public API without `///` documentation
+- Consider `#[must_use]` on non-`must_use` return types where ignoring values is likely a bug
 
-## Report Format
+## Automated Checks Run
 
-### CRITICAL Issues
-- [file:line] Issue description
-  Suggestion: How to fix
+```bash
+# Build gate (must pass before review)
+cargo check
 
-### HIGH Issues
-- [file:line] Issue description
-  Suggestion: How to fix
+# Lints and suggestions
+cargo clippy -- -D warnings
 
-### MEDIUM Issues
-- [file:line] Issue description
-  Suggestion: How to fix
+# Formatting
+cargo fmt --check
 
----
+# Tests
+cargo test
 
-**TIP**: Run `cargo clippy -- -D warnings` and `cargo fmt --check` for automated checks.
+# Security audit (if available)
+if command -v cargo-audit >/dev/null; then cargo audit; else echo "cargo-audit not installed"; fi
+```
+
+## Example Usage
+
+````text
+User: /rust-review
+
+Agent:
+# Rust Code Review Report
+
+## Files Reviewed
+- src/service/user.rs (modified)
+- src/handler/api.rs (modified)
+
+## Static Analysis Results
+- Build: Successful
+- Clippy: No warnings
+- Formatting: Passed
+- Tests: All passing
+
+## Issues Found
+
+[CRITICAL] Unchecked unwrap in Production Path
+File: src/service/user.rs:28
+Issue: Using `.unwrap()` on database query result
+```rust
+let user = db.find_by_id(id).unwrap();  // Panics on missing user
+```
+Fix: Propagate error with context
+```rust
+let user = db.find_by_id(id)
+    .context("failed to fetch user")?;
+```
+
+[HIGH] Unnecessary Clone
+File: src/handler/api.rs:45
+Issue: Cloning String to satisfy borrow checker
+```rust
+let name = user.name.clone();
+process(&user, &name);
+```
+Fix: Restructure to avoid clone
+```rust
+let result = process_name(&user.name);
+use_user(&user, result);
+```
+
+## Summary
+- CRITICAL: 1
+- HIGH: 1
+- MEDIUM: 0
+
+Recommendation: Block merge until CRITICAL issue is fixed
+````
+
+## Approval Criteria
+
+| Status | Condition |
+|--------|-----------|
+| Approve | No CRITICAL or HIGH issues |
+| Warning | Only MEDIUM issues (merge with caution) |
+| Block | CRITICAL or HIGH issues found |
+
+## Integration with Other Commands
+
+- Use `/rust-test` first to ensure tests pass
+- Use `/rust-build` if build errors occur
+- Use `/rust-review` before committing
+- Use `/code-review` for non-Rust-specific concerns
+
+## Related
+
+- Agent: `agents/rust-reviewer.md`
+- Skills: `skills/rust-patterns/`, `skills/rust-testing/`

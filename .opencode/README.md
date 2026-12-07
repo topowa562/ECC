@@ -49,26 +49,37 @@ npx ecc-universal install typescript
 
 ### Option 2: Direct Use
 
-Clone and run OpenCode in the repository:
+Clone the repository and build the plugin **before** running OpenCode
+inside it. The build is mandatory, not optional: `package.json`'s entry
+point is the compiled `.opencode/dist/index.js`, which is not committed
+to git, and (`prepack` only runs it automatically when publishing or
+packing via npm — it does not help a plain clone).
 
 ```bash
 git clone https://github.com/affaan-m/ECC
 cd ECC
+npm install                 # root dev dependencies (provides TypeScript)
+npm run build:opencode      # compiles .opencode/dist + generated agents
+npm run build:opencode:check  # optional: verify the compiled payload exists
 opencode
 ```
 
 If you also want to apply the ECC home install
-(`node scripts/install-apply.js --target opencode --profile full`), build the
-plugin first so the compiled payload at `.opencode/dist/` exists:
+(`node scripts/install-apply.js --target opencode --profile full`), the
+same build must have run first so the compiled payload at
+`.opencode/dist/` exists:
 
 ```bash
 node scripts/build-opencode.js   # or: npm run build:opencode
 node scripts/install-apply.js --target opencode --profile full
 ```
 
-Without `.opencode/dist/index.js`, OpenCode will detect the slash commands
-but silently skip plugin hooks and tools. The installer now fails fast with
-a pointer to this command if the build step is missing.
+Without `.opencode/dist/index.js`, OpenCode may detect the slash commands
+but skip plugin hooks and tools (behavior varies by OpenCode version;
+the published-plugin entry in `index.ts` targets the OpenCode 2.x
+definition loader). The installer fails fast with a pointer to the build
+command if the build step is missing, and `build:opencode:check` reports
+exactly which compiled artifacts are absent without writing anything.
 
 ## Features
 
@@ -103,7 +114,7 @@ a pointer to this command if the build step is missing.
 | cpp-reviewer | C++ code review |
 | cpp-build-resolver | C++ build errors |
 
-### Commands (26)
+### Commands (35)
 
 | Command | Description |
 |---------|-------------|
@@ -133,6 +144,43 @@ a pointer to this command if the build step is missing.
 | `/evolve` | Cluster instincts |
 | `/promote` | Promote project instincts |
 | `/projects` | List known projects |
+| `/harness-audit` | Deterministic harness audit scorecard |
+| `/loop-start` | Start a managed autonomous loop |
+| `/loop-status` | Inspect loop state and progress |
+| `/model-route` | Recommend model tier for a task |
+| `/quality-gate` | Formatter quality gate for a file |
+| `/rust-build` | Fix Rust build errors |
+| `/rust-review` | Rust code review |
+| `/rust-test` | Rust TDD workflow |
+| `/security-scan` | AgentShield security scan |
+
+### Generated Agents
+
+On top of the 26 prompt agents above, the build generates markdown agents
+into `.opencode/agents/` for commands whose required agents are not
+prompt-backed in `opencode.json` (for example `code-simplifier` for
+`/review-pr`, `react-reviewer` for `/react-review`, the `gan-*` trio for
+`/gan-build`). The source of truth is `manifests/opencode-agents.json`
+(name + requiring command per entry); `scripts/build-opencode-agents.js`
+converts each canonical `agents/<name>.md` at build time — that directory
+is generated (gitignored) and is refreshed from scratch on every build,
+so never edit `.opencode/agents/` by hand.
+
+Publishing note: the root `package.json` is the only publish surface.
+`.opencode/package.json` mirrors the entry point for OpenCode tooling;
+run the root `build:opencode` (which also regenerates these agents)
+before packing — `prepack` does this automatically.
+
+Surface parity: `prompts/agents/*.txt` and the canonical-backed files in
+`commands/` are generated from the canonical `agents/` and `commands/`
+by `scripts/build-opencode-surface.js` (which also derives the `agent`
+and `command` sections of `opencode.json`). The generated files are
+committed, and CI fails on drift (`build:opencode:surface:check`) —
+regenerate with `npm run build:opencode:surface` after editing a
+canonical agent or command instead of editing `.opencode/prompts/` or
+`.opencode/commands/` by hand. Legacy-shim-backed commands (`tdd`,
+`e2e`, `verify`, `eval`, `orchestrate`) and the OpenCode-only `security`
+command keep their committed bodies; their canonical skills still apply.
 
 ### Plugin Hooks
 
@@ -233,8 +281,8 @@ Full configuration in `opencode.json`:
     "skills/tdd-workflow/SKILL.md",
     "skills/security-review/SKILL.md"
   ],
-  "agent": { /* 12 agents */ },
-  "command": { /* 24 commands */ }
+  "agent": { /* 26 prompt agents + generated agents, see above */ },
+  "command": { /* 35 commands */ }
 }
 ```
 

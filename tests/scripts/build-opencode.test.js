@@ -86,6 +86,22 @@ function checkRuntime(runtimeRoot, extension, loader, installedHome = false) {
   }
 }
 
+function makeBuildFixture() {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ecc-opencode-build-fixture-"))
+  const sourceScript = path.join(repoRootForFixture, "scripts", "build-opencode.js")
+  const fixtureScript = path.join(fixtureRoot, "scripts", "build-opencode.js")
+  fs.mkdirSync(path.dirname(fixtureScript), { recursive: true })
+  fs.copyFileSync(sourceScript, fixtureScript)
+  const distDir = path.join(fixtureRoot, ".opencode", "dist")
+  fs.mkdirSync(path.join(distDir, "plugins"), { recursive: true })
+  fs.mkdirSync(path.join(distDir, "tools"), { recursive: true })
+  fs.writeFileSync(path.join(distDir, "plugins", "index.js"), "// plugins stub\n")
+  fs.writeFileSync(path.join(distDir, "tools", "index.js"), "// tools stub\n")
+  return { fixtureRoot, fixtureScript, distDir }
+}
+
+const repoRootForFixture = path.join(__dirname, "..", "..")
+
 function runTest(name, fn) {
   try {
     fn()
@@ -383,6 +399,79 @@ function main() {
         fs.rmSync(fixture, { recursive: true, force: true })
       }
     }],
+    ["build script preserves existing dist when TypeScript is unavailable", () => {
+      const { fixtureRoot, fixtureScript, distDir } = makeBuildFixture()
+      try {
+        const sentinel = path.join(distDir, "index.js")
+        fs.writeFileSync(sentinel, "// previous build sentinel\n")
+        const result = spawnSync(process.execPath, [fixtureScript], {
+          cwd: fixtureRoot,
+          encoding: "utf8",
+        })
+        assert.notStrictEqual(result.status, 0, "build should fail when TypeScript cannot be resolved")
+        assert.ok(fs.existsSync(sentinel), "previous dist/index.js must survive a failed build")
+        assert.strictEqual(fs.readFileSync(sentinel, "utf8"), "// previous build sentinel\n")
+      } finally {
+        fs.rmSync(fixtureRoot, { recursive: true, force: true })
+      }
+    }],
+    ["build script preserves existing dist when compilation fails", () => {
+      const { fixtureRoot, fixtureScript, distDir } = makeBuildFixture()
+      try {
+        const sentinel = path.join(distDir, "index.js")
+        fs.writeFileSync(sentinel, "// previous build sentinel\n")
+        // Stub a resolvable-but-failing tsc inside the fixture root.
+        const tscStub = path.join(fixtureRoot, "node_modules", "typescript", "bin", "tsc.js")
+        fs.mkdirSync(path.dirname(tscStub), { recursive: true })
+        fs.writeFileSync(tscStub, "console.error('stub compile error'); process.exit(1);\n")
+        const result = spawnSync(process.execPath, [fixtureScript], {
+          cwd: fixtureRoot,
+          encoding: "utf8",
+        })
+        assert.notStrictEqual(result.status, 0, "build should fail when compilation fails")
+        assert.ok(fs.existsSync(sentinel), "previous dist/index.js must survive a failed compilation")
+        assert.strictEqual(fs.readFileSync(sentinel, "utf8"), "// previous build sentinel\n")
+        const stagingLeftovers = fs.readdirSync(path.join(fixtureRoot, ".opencode"))
+          .filter((name) => name.startsWith(".dist-staging-"))
+        assert.deepEqual(stagingLeftovers, [], "staging directory must be cleaned up after a failed build")
+      } finally {
+        fs.rmSync(fixtureRoot, { recursive: true, force: true })
+      }
+    }],
+    ["build script --check reports missing artifacts without writing", () => {
+      const { fixtureRoot, fixtureScript, distDir } = makeBuildFixture()
+      try {
+        const toolsIndex = path.join(distDir, "tools", "index.js")
+        const result = spawnSync(process.execPath, [fixtureScript, "--check"], {
+          cwd: fixtureRoot,
+          encoding: "utf8",
+        })
+        assert.notStrictEqual(result.status, 0, "--check should fail when compiled artifacts are missing")
+        const output = `${result.stdout || ""}\n${result.stderr || ""}`.replace(/\\/g, "/")
+        assert.ok(output.includes(".opencode/dist/index.js"), `output should name dist/index.js, got: ${output}`)
+        assert.ok(output.includes(".opencode/dist/index.d.ts"), `output should name dist/index.d.ts, got: ${output}`)
+        assert.ok(fs.existsSync(toolsIndex), "--check must not delete or rewrite existing artifacts")
+        assert.strictEqual(fs.readFileSync(toolsIndex, "utf8"), "// tools stub\n")
+      } finally {
+        fs.rmSync(fixtureRoot, { recursive: true, force: true })
+      }
+    }],
+    ["build script --check passes when required artifacts exist", () => {
+      const { fixtureRoot, fixtureScript, distDir } = makeBuildFixture()
+      try {
+        for (const rel of ["index.js", "index.d.ts", path.join("plugins", "ecc-hooks.js")]) {
+          fs.writeFileSync(path.join(distDir, rel), "// built\n")
+        }
+        const result = spawnSync(process.execPath, [fixtureScript, "--check"], {
+          cwd: fixtureRoot,
+          encoding: "utf8",
+        })
+        assert.strictEqual(result.status, 0, result.stdout || result.stderr)
+        assert.ok(fs.existsSync(path.join(distDir, "index.js")), "--check must leave artifacts in place")
+      } finally {
+        fs.rmSync(fixtureRoot, { recursive: true, force: true })
+      }
+    }],
     ["npm pack includes the compiled OpenCode dist payload", () => {
       fs.rmSync(path.dirname(distEntry), { recursive: true, force: true })
       const result = spawnSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts=false"], {
@@ -399,6 +488,14 @@ function main() {
       assert.ok(
         packagedPaths.has(".opencode/dist/index.js"),
         "npm pack should include .opencode/dist/index.js"
+      )
+      assert.ok(
+        packagedPaths.has(".opencode/dist/index.d.ts"),
+        "npm pack should include .opencode/dist/index.d.ts"
+      )
+      assert.ok(
+        packagedPaths.has(".opencode/dist/plugins/ecc-hooks.js"),
+        "npm pack should include the live hooks entry output"
       )
       assert.ok(
         packagedPaths.has(".opencode/dist/plugins/index.js"),

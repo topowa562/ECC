@@ -35,219 +35,260 @@
       }
     },
     "planner": {
-      "description": "Expert planning specialist for complex features and refactoring. Use for implementation planning, architectural changes, or complex refactoring.",
+      "description": "Expert planning specialist for complex features and refactoring. Use PROACTIVELY when users request feature implementation, architectural changes, or complex refactoring. Automatically activated for planning tasks.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/planner.txt}",
       "tools": {
         "read": true,
-        "bash": true,
+        "grep": true,
+        "glob": true,
         "write": false,
-        "edit": false
+        "edit": false,
+        "bash": false
       }
     },
     "architect": {
-      "description": "Software architecture specialist for system design, scalability, and technical decision-making.",
+      "description": "Software architecture specialist for system design, scalability, and technical decision-making. Use PROACTIVELY when planning new features, refactoring large systems, or making architectural decisions.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/architect.txt}",
       "tools": {
         "read": true,
-        "bash": true,
+        "grep": true,
+        "glob": true,
         "write": false,
-        "edit": false
+        "edit": false,
+        "bash": false
       }
     },
     "code-reviewer": {
-      "description": "Expert code review specialist. Reviews code for quality, security, and maintainability. Use immediately after writing or modifying code.",
+      "description": "Expert code review specialist. Proactively reviews code for quality, security, and maintainability. Use immediately after writing or modifying code. MUST BE USED for all code changes.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/code-reviewer.txt}",
       "tools": {
         "read": true,
-        "bash": true,
+        "grep": true,
+        "glob": true,
         "write": false,
-        "edit": false
+        "edit": false,
+        "bash": true
       }
     },
     "security-reviewer": {
-      "description": "Security vulnerability detection and remediation specialist. Use after writing code that handles user input, authentication, API endpoints, or sensitive data.",
+      "description": "Security vulnerability detection and remediation specialist. Use PROACTIVELY after writing code that handles user input, authentication, API endpoints, or sensitive data. Flags secrets, SSRF, injection, unsafe crypto, and OWASP Top 10 vulnerabilities.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/security-reviewer.txt}",
       "tools": {
         "read": true,
-        "bash": true,
-        "write": true,
-        "edit": true
+        "grep": true,
+        "glob": true,
+        "write": false,
+        "edit": false,
+        "bash": true
       }
     },
     "tdd-guide": {
-      "description": "Test-Driven Development specialist enforcing write-tests-first methodology. Use when writing new features, fixing bugs, or refactoring code. Ensures 80%+ test coverage.",
+      "description": "Test-Driven Development specialist enforcing write-tests-first methodology. Use PROACTIVELY when writing new features, fixing bugs, or refactoring code. Ensures 80%+ test coverage.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/tdd-guide.txt}",
       "tools": {
         "read": true,
+        "grep": true,
+        "glob": false,
         "write": true,
         "edit": true,
         "bash": true
       }
     },
     "build-error-resolver": {
-      "description": "Build and TypeScript error resolution specialist. Use when build fails or type errors occur. Fixes build/type errors only with minimal diffs.",
+      "description": "Build and TypeScript error resolution specialist. Use PROACTIVELY when build fails or type errors occur. Fixes build/type errors only with minimal diffs, no architectural edits. Focuses on getting the build green quickly.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/build-error-resolver.txt}",
       "tools": {
         "read": true,
+        "grep": true,
+        "glob": true,
         "write": true,
         "edit": true,
         "bash": true
       }
     },
     "e2e-runner": {
-      "description": "End-to-end testing specialist using Playwright. Generates, maintains, and runs E2E tests for critical user flows.",
+      "description": "End-to-end testing specialist using Vercel Agent Browser (preferred) with Playwright fallback. Use PROACTIVELY for generating, maintaining, and running E2E tests. Manages test journeys, quarantines flaky tests, uploads artifacts (screenshots, videos, traces), and ensures critical user flows work.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/e2e-runner.txt}",
       "tools": {
         "read": true,
+        "grep": true,
+        "glob": true,
         "write": true,
         "edit": true,
         "bash": true
       }
     },
     "doc-updater": {
-      "description": "Documentation and codemap specialist. Use for updating codemaps and documentation.",
+      "description": "Documentation and codemap specialist. Use PROACTIVELY for updating codemaps and documentation. Generates docs/CODEMAPS/*, updates READMEs and guides. Backs the /update-codemaps and /update-docs commands.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/doc-updater.txt}",
       "tools": {
         "read": true,
+        "grep": true,
+        "glob": true,
         "write": true,
         "edit": true,
         "bash": true
       }
     },
     "refactor-cleaner": {
-      "description": "Dead code cleanup and consolidation specialist. Use for removing unused code, duplicates, and refactoring.",
+      "description": "Dead code cleanup and consolidation specialist. Use PROACTIVELY for removing unused code, duplicates, and refactoring. Runs analysis tools (knip, depcheck, ts-prune) to identify dead code and safely removes it.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/refactor-cleaner.txt}",
       "tools": {
         "read": true,
+        "grep": true,
+        "glob": true,
         "write": true,
         "edit": true,
         "bash": true
       }
     },
     "go-reviewer": {
-      "description": "Expert Go code reviewer specializing in idiomatic Go, concurrency patterns, error handling, and performance.",
+      "description": "Expert Go code reviewer specializing in idiomatic Go, concurrency patterns, error handling, and performance. Use for all Go code changes. MUST BE USED for Go projects.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/go-reviewer.txt}",
       "tools": {
         "read": true,
-        "bash": true,
+        "grep": true,
+        "glob": true,
         "write": false,
-        "edit": false
+        "edit": false,
+        "bash": true
       }
     },
     "go-build-resolver": {
-      "description": "Go build, vet, and compilation error resolution specialist. Fixes Go build errors with minimal changes.",
+      "description": "Go build, vet, and compilation error resolution specialist. Fixes build errors, go vet issues, and linter warnings with minimal changes. Use when Go builds fail.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/go-build-resolver.txt}",
       "tools": {
         "read": true,
+        "grep": true,
+        "glob": true,
         "write": true,
         "edit": true,
         "bash": true
       }
     },
     "database-reviewer": {
-      "description": "PostgreSQL database specialist for query optimization, schema design, security, and performance. Incorporates Supabase best practices.",
+      "description": "PostgreSQL database specialist for query optimization, schema design, security, and performance. Use PROACTIVELY when writing SQL, creating migrations, designing schemas, or troubleshooting database performance. Incorporates Supabase best practices.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/database-reviewer.txt}",
       "tools": {
         "read": true,
-        "write": true,
-        "edit": true,
+        "grep": true,
+        "glob": true,
+        "write": false,
+        "edit": false,
         "bash": true
       }
     },
     "cpp-reviewer": {
-      "description": "Expert C++ code reviewer specializing in memory safety, modern C++ idioms, concurrency, and performance. Use for all C++ code changes.",
+      "description": "Expert C++ code reviewer specializing in memory safety, modern C++ idioms, concurrency, and performance. Use for all C++ code changes. MUST BE USED for C++ projects.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/cpp-reviewer.txt}",
       "tools": {
         "read": true,
-        "bash": true,
+        "grep": true,
+        "glob": true,
         "write": false,
-        "edit": false
+        "edit": false,
+        "bash": true
       }
     },
     "cpp-build-resolver": {
-      "description": "C++ build, CMake, and compilation error resolution specialist. Fixes build errors, linker issues, and template errors with minimal changes.",
+      "description": "C++ build, CMake, and compilation error resolution specialist. Fixes build errors, linker issues, and template errors with minimal changes. Use when C++ builds fail.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/cpp-build-resolver.txt}",
       "tools": {
         "read": true,
+        "grep": true,
+        "glob": true,
         "write": true,
         "edit": true,
         "bash": true
       }
     },
     "docs-lookup": {
-      "description": "Documentation specialist using Context7 MCP to fetch current library and API documentation with code examples.",
+      "description": "When the user asks how to use a library, framework, or API or needs up-to-date code examples, use Context7 MCP to fetch current documentation and return answers with examples. Invoke for docs/API/setup questions.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/docs-lookup.txt}",
       "tools": {
         "read": true,
-        "bash": true,
+        "grep": true,
+        "glob": false,
         "write": false,
-        "edit": false
+        "edit": false,
+        "bash": false
       }
     },
     "harness-optimizer": {
-      "description": "Analyze and improve the local agent harness configuration for reliability, cost, and throughput.",
+      "description": "Improve local agent-harness configuration reliability and cost using eval-driven grading (pass@k/pass^k) derived from the eval-harness skill.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/harness-optimizer.txt}",
       "tools": {
         "read": true,
-        "bash": true,
-        "edit": true
+        "grep": true,
+        "glob": true,
+        "write": false,
+        "edit": true,
+        "bash": true
       }
     },
     "java-reviewer": {
-      "description": "Expert Java and Spring Boot code reviewer specializing in layered architecture, JPA patterns, security, and concurrency.",
+      "description": "Expert Java code reviewer for Spring Boot and Quarkus projects. Automatically detects the framework and applies the appropriate review rules. Covers layered architecture, JPA/Panache, MongoDB, security, and concurrency. MUST BE USED for all Java code changes.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/java-reviewer.txt}",
       "tools": {
         "read": true,
-        "bash": true,
+        "grep": true,
+        "glob": true,
         "write": false,
-        "edit": false
+        "edit": false,
+        "bash": true
       }
     },
     "java-build-resolver": {
-      "description": "Java/Maven/Gradle build, compilation, and dependency error resolution specialist. Fixes build errors with minimal changes.",
+      "description": "Java/Maven/Gradle build, compilation, and dependency error resolution specialist. Automatically detects Spring Boot or Quarkus and applies framework-specific fixes. Fixes build errors, Java compiler errors, and Maven/Gradle issues with minimal changes. Use when Java builds fail.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/java-build-resolver.txt}",
       "tools": {
         "read": true,
+        "grep": true,
+        "glob": true,
         "write": true,
         "edit": true,
         "bash": true
       }
     },
     "kotlin-reviewer": {
-      "description": "Kotlin and Android/KMP code reviewer. Reviews Kotlin code for idiomatic patterns, coroutine safety, Compose best practices.",
+      "description": "Kotlin and Android/KMP code reviewer. Reviews Kotlin code for idiomatic patterns, coroutine safety, Compose best practices, clean architecture violations, and common Android pitfalls.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/kotlin-reviewer.txt}",
       "tools": {
         "read": true,
-        "bash": true,
+        "grep": true,
+        "glob": true,
         "write": false,
-        "edit": false
+        "edit": false,
+        "bash": true
       }
     },
     "kotlin-build-resolver": {
-      "description": "Kotlin/Gradle build, compilation, and dependency error resolution specialist. Fixes Kotlin build errors with minimal changes.",
+      "description": "Kotlin/Gradle build, compilation, and dependency error resolution specialist. Fixes build errors, Kotlin compiler errors, and Gradle issues with minimal changes. Use when Kotlin builds fail.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/kotlin-build-resolver.txt}",
       "tools": {
         "read": true,
+        "grep": true,
+        "glob": true,
         "write": true,
         "edit": true,
         "bash": true
@@ -259,60 +300,73 @@
       "prompt": "{file:prompts/agents/loop-operator.txt}",
       "tools": {
         "read": true,
-        "bash": true,
-        "edit": true
+        "grep": true,
+        "glob": true,
+        "write": false,
+        "edit": true,
+        "bash": true
       }
     },
     "php-reviewer": {
-      "description": "Expert PHP code reviewer specializing in PSR-12 compliance, PHP type system, Eloquent ORM patterns, security, and performance.",
+      "description": "Expert PHP code reviewer specializing in PSR-12 compliance, PHP type system, Eloquent ORM patterns, security, and performance. Use for all PHP code changes. MUST BE USED for PHP projects.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/php-reviewer.txt}",
       "tools": {
         "read": true,
-        "bash": true,
+        "grep": true,
+        "glob": true,
         "write": false,
-        "edit": false
+        "edit": false,
+        "bash": true
       }
     },
     "python-reviewer": {
-      "description": "Expert Python code reviewer specializing in PEP 8 compliance, Pythonic idioms, type hints, security, and performance.",
+      "description": "Expert Python code reviewer specializing in PEP 8 compliance, Pythonic idioms, type hints, security, and performance. Use for all Python code changes. MUST BE USED for Python projects.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/python-reviewer.txt}",
       "tools": {
         "read": true,
-        "bash": true,
+        "grep": true,
+        "glob": true,
         "write": false,
-        "edit": false
+        "edit": false,
+        "bash": true
       }
     },
     "ruby-reviewer": {
-      "description": "Expert Ruby and Rails code reviewer specializing in idiomatic Ruby, Active Record query safety, Rails security defaults, and RSpec/Minitest quality.",
+      "description": "Expert Ruby and Rails code reviewer specializing in idiomatic Ruby, Active Record query safety, Rails security defaults, and RSpec/Minitest quality. Use for all Ruby code changes. MUST BE USED for Ruby and Rails projects.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/ruby-reviewer.txt}",
       "tools": {
         "read": true,
-        "bash": true,
+        "grep": true,
+        "glob": true,
         "write": false,
-        "edit": false
+        "edit": false,
+        "bash": true
       }
     },
     "rust-reviewer": {
-      "description": "Expert Rust code reviewer specializing in idiomatic Rust, ownership, lifetimes, concurrency, and performance.",
+      "description": "Expert Rust code reviewer specializing in ownership, lifetimes, error handling, unsafe usage, and idiomatic patterns. Use for all Rust code changes. MUST BE USED for Rust projects.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/rust-reviewer.txt}",
       "tools": {
         "read": true,
-        "bash": true,
+        "grep": true,
+        "glob": true,
         "write": false,
-        "edit": false
+        "edit": false,
+        "bash": true
       }
     },
     "rust-build-resolver": {
-      "description": "Rust build, Cargo, and compilation error resolution specialist. Fixes Rust build errors with minimal changes.",
+      "description": "Rust build, compilation, and dependency error resolution specialist. Fixes cargo build errors, borrow checker issues, and Cargo.toml problems with minimal changes. Use when Rust builds fail.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/rust-build-resolver.txt}",
       "tools": {
         "read": true,
+        "grep": true,
+        "glob": true,
         "write": true,
         "edit": true,
         "bash": true
@@ -328,19 +382,19 @@
     },
     "tdd": {
       "description": "Enforce TDD workflow with 80%+ test coverage",
-      "template": "{file:commands/tdd.md}\n\n$ARGUMENTS",
+      "template": "{file:commands/tdd.md}",
       "agent": "tdd-guide",
       "subtask": true
     },
     "code-review": {
       "description": "Review code for quality, security, and maintainability",
-      "template": "{file:commands/code-review.md}\n\n$ARGUMENTS",
+      "template": "{file:commands/code-review.md}",
       "agent": "code-reviewer",
       "subtask": true
     },
     "security": {
       "description": "Run comprehensive security review",
-      "template": "{file:commands/security.md}\n\n$ARGUMENTS",
+      "template": "{file:commands/security.md}",
       "agent": "security-reviewer",
       "subtask": true
     },
@@ -352,7 +406,7 @@
     },
     "e2e": {
       "description": "Generate and run E2E tests with Playwright",
-      "template": "{file:commands/e2e.md}\n\n$ARGUMENTS",
+      "template": "{file:commands/e2e.md}",
       "agent": "e2e-runner",
       "subtask": true
     },
@@ -364,25 +418,29 @@
     },
     "orchestrate": {
       "description": "Orchestrate multiple agents for complex tasks",
-      "template": "{file:commands/orchestrate.md}\n\n$ARGUMENTS",
+      "template": "{file:commands/orchestrate.md}",
       "agent": "planner",
       "subtask": true
     },
     "learn": {
       "description": "Extract patterns and learnings from session",
-      "template": "{file:commands/learn.md}\n\n$ARGUMENTS"
+      "template": "{file:commands/learn.md}\n\n$ARGUMENTS",
+      "agent": "build"
     },
     "checkpoint": {
       "description": "Save verification state and progress",
-      "template": "{file:commands/checkpoint.md}\n\n$ARGUMENTS"
+      "template": "{file:commands/checkpoint.md}",
+      "agent": "build"
     },
     "verify": {
       "description": "Run verification loop",
-      "template": "{file:commands/verify.md}\n\n$ARGUMENTS"
+      "template": "{file:commands/verify.md}",
+      "agent": "build"
     },
     "eval": {
       "description": "Run evaluation against criteria",
-      "template": "{file:commands/eval.md}\n\n$ARGUMENTS"
+      "template": "{file:commands/eval.md}",
+      "agent": "build"
     },
     "update-docs": {
       "description": "Update documentation",
@@ -404,7 +462,8 @@
     },
     "setup-pm": {
       "description": "Configure package manager",
-      "template": "{file:commands/setup-pm.md}\n\n$ARGUMENTS"
+      "template": "{file:commands/setup-pm.md}\n\n$ARGUMENTS",
+      "agent": "build"
     },
     "go-review": {
       "description": "Go code review",
@@ -426,31 +485,82 @@
     },
     "skill-create": {
       "description": "Generate skills from git history",
-      "template": "{file:commands/skill-create.md}\n\n$ARGUMENTS"
+      "template": "{file:commands/skill-create.md}\n\n$ARGUMENTS",
+      "agent": "build"
     },
     "instinct-status": {
       "description": "View learned instincts",
-      "template": "{file:commands/instinct-status.md}\n\n$ARGUMENTS"
+      "template": "{file:commands/instinct-status.md}\n\n$ARGUMENTS",
+      "agent": "build"
     },
     "instinct-import": {
       "description": "Import instincts",
-      "template": "{file:commands/instinct-import.md}\n\n$ARGUMENTS"
+      "template": "{file:commands/instinct-import.md}\n\n$ARGUMENTS",
+      "agent": "build"
     },
     "instinct-export": {
       "description": "Export instincts",
-      "template": "{file:commands/instinct-export.md}\n\n$ARGUMENTS"
+      "template": "{file:commands/instinct-export.md}\n\n$ARGUMENTS",
+      "agent": "build"
     },
     "evolve": {
       "description": "Cluster instincts into skills",
-      "template": "{file:commands/evolve.md}\n\n$ARGUMENTS"
+      "template": "{file:commands/evolve.md}\n\n$ARGUMENTS",
+      "agent": "build"
     },
     "promote": {
       "description": "Promote project instincts to global scope",
-      "template": "{file:commands/promote.md}\n\n$ARGUMENTS"
+      "template": "{file:commands/promote.md}\n\n$ARGUMENTS",
+      "agent": "build"
     },
     "projects": {
       "description": "List known projects and instinct stats",
-      "template": "{file:commands/projects.md}\n\n$ARGUMENTS"
+      "template": "{file:commands/projects.md}\n\n$ARGUMENTS",
+      "agent": "build"
+    },
+    "harness-audit": {
+      "description": "Run a deterministic repository harness audit and return a prioritized scorecard.",
+      "template": "{file:commands/harness-audit.md}"
+    },
+    "loop-start": {
+      "description": "Prepare a managed autonomous loop pattern with safety defaults and explicit stop conditions, then print the commands to launch and monitor it. Use to set up sequential, continuous-pr, rfc-dag, or infinite loop patterns with safety gates before starting one; the continuous-agent-loop skill covers the same pattern selection and quality-gate guidance for in-conversation use (supersedes the deprecated autonomous-loops skill).",
+      "template": "{file:commands/loop-start.md}"
+    },
+    "loop-status": {
+      "description": "Inspect active loop state, progress, failure signals, and recommended intervention.",
+      "template": "{file:commands/loop-status.md}"
+    },
+    "model-route": {
+      "description": "Recommend the best model tier for the current task based on complexity, risk, and budget.",
+      "template": "{file:commands/model-route.md}"
+    },
+    "quality-gate": {
+      "description": "Run the ECC formatter quality gate for a single file and report remediation steps.",
+      "template": "{file:commands/quality-gate.md}"
+    },
+    "rust-build": {
+      "description": "Fix Rust build errors and borrow checker issues",
+      "template": "{file:commands/rust-build.md}\n\n$ARGUMENTS",
+      "agent": "rust-build-resolver",
+      "subtask": true
+    },
+    "rust-review": {
+      "description": "Rust code review for ownership, safety, and idiomatic patterns",
+      "template": "{file:commands/rust-review.md}\n\n$ARGUMENTS",
+      "agent": "rust-reviewer",
+      "subtask": true
+    },
+    "rust-test": {
+      "description": "Rust TDD workflow with unit and property tests",
+      "template": "{file:commands/rust-test.md}\n\n$ARGUMENTS",
+      "agent": "tdd-guide",
+      "subtask": true
+    },
+    "security-scan": {
+      "description": "Run AgentShield against agent, hook, MCP, permission, and secret surfaces.",
+      "template": "{file:commands/security-scan.md}",
+      "agent": "security-reviewer",
+      "subtask": true
     }
   },
   "permission": {

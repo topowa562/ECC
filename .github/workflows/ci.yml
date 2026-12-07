@@ -346,6 +346,10 @@ jobs:
         run: npm run command-registry:check
         continue-on-error: false
 
+      - name: Check OpenCode surface parity
+        run: npm run build:opencode:surface:check
+        continue-on-error: false
+
       - name: Check unicode safety
         run: node scripts/ci/check-unicode-safety.js
         continue-on-error: false

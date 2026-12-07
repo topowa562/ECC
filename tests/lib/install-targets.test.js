@@ -1513,6 +1513,9 @@ function runTests() {
       const missing = issues[0].missingRelativePaths.map(p => p.replace(/\\/g, '/'));
       assert.ok(missing.includes('.opencode/dist/plugins'), 'Missing list should include dist/plugins');
       assert.ok(missing.includes('.opencode/dist/tools'), 'Missing list should include dist/tools');
+      assert.ok(missing.includes('.opencode/dist/index.d.ts'), 'Missing list should include dist/index.d.ts');
+      assert.ok(missing.includes('.opencode/dist/plugins/ecc-hooks.js'), 'Missing list should include the live hooks entry');
+      assert.ok(missing.includes('.opencode/dist/tools/index.js'), 'Missing list should include dist/tools/index.js');
       assert.ok(!missing.includes('.opencode/dist/index.js'), 'Missing list should not include the present entry');
     } finally {
       fs.rmSync(repoRoot, { recursive: true, force: true });
@@ -1580,6 +1583,10 @@ function runTests() {
       fs.mkdirSync(path.join(distDir, 'plugins'), { recursive: true });
       fs.mkdirSync(path.join(distDir, 'tools'), { recursive: true });
       fs.writeFileSync(path.join(distDir, 'index.js'), '// stub\n');
+      fs.writeFileSync(path.join(distDir, 'index.d.ts'), '// stub types\n');
+      fs.writeFileSync(path.join(distDir, 'plugins', 'index.js'), '// stub\n');
+      fs.writeFileSync(path.join(distDir, 'plugins', 'ecc-hooks.js'), '// stub\n');
+      fs.writeFileSync(path.join(distDir, 'tools', 'index.js'), '// stub\n');
 
       const issues = adapter.validate({ homeDir: '/Users/example', repoRoot });
       assert.deepStrictEqual(issues, [], 'Should not surface validation issues when plugin is built');

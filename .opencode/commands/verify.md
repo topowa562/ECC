@@ -1,5 +1,5 @@
 ---
-description: Run verification loop to validate implementation
+description: Run verification loop
 agent: build
 ---
 

@@ -1,5 +1,5 @@
 ---
-description: Run evaluation against acceptance criteria
+description: Run evaluation against criteria
 agent: build
 ---
 

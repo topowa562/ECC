@@ -11,8 +11,11 @@ const {
 const { resolveOpencodeConfigRoot } = require('../opencode-paths');
 
 const COMPILED_PLUGIN_DIST_DIR = path.join('.opencode', 'dist');
+// Single source of truth for the compiled file list lives in the build
+// script; the validator adds the two runtime directories on top of it.
+const { REQUIRED_BUILD_ARTIFACTS } = require('../../build-opencode');
 const REQUIRED_COMPILED_ARTEFACTS = Object.freeze([
-  { relativePath: path.join(COMPILED_PLUGIN_DIST_DIR, 'index.js'), expectedType: 'file' },
+  ...REQUIRED_BUILD_ARTIFACTS.map(relativePath => ({ relativePath, expectedType: 'file' })),
   { relativePath: path.join(COMPILED_PLUGIN_DIST_DIR, 'plugins'), expectedType: 'directory' },
   { relativePath: path.join(COMPILED_PLUGIN_DIST_DIR, 'tools'), expectedType: 'directory' },
 ]);
